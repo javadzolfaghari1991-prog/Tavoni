@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شرکت تعاونی مسکن پرسنل لشکر ۸۸ زرهی زاهدان</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0a2540;
+      --primary-light: #123a5f;
+      --accent: #c9a227;
+      --accent-hover: #e0b83a;
+      --bg: #f0f4f8;
+      --card: rgba(255, 255, 255, 0.85);
+      --text: #1a2b3c;
+      --muted: #5a6a7a;
+      --success: #2e7d32;
+      --danger: #c62828;
+      --border: #d0d7de;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Tahoma", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-placeholder {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .company-name {
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: -0.3px;
+    }
+
+    .header-actions button {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.4);
+      color: white;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .header-actions button:hover {
+      background: rgba(255,255,255,0.15);
+      border-color: var(--accent);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      padding: 30px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* ========== Search Page ========== */
+    #search-view {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 40px;
+    }
+
+    .search-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 40px 50px;
+      box-shadow: 0 20px 50px rgba(10, 37, 64, 0.15);
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .search-card h2 {
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .search-card p {
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #1a1a1a;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ========== List / Results ========== */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .toolbar h2 {
+      color: var(--primary);
+      font-size: 20px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filters select, .filters input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .table-wrapper {
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--primary);
+      color: white;
+      padding: 12px 10px;
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #f7fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .badge-land { background: #2e7d32; }
+    .badge-apt  { background: #1565c0; }
+    .badge-both { background: #c9a227; color: #1a1a1a; }
+
+    .actions-cell button {
+      padding: 5px 10px;
+      margin: 0 2px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* ========== Form ========== */
+    .form-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .form-card h2 {
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .form-section {
+      margin-bottom: 28px;
+    }
+
+    .form-section h3 {
+      background: var(--primary);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-start;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 22px;
+      border: 2px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    .modal h3 {
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .detail-item {
+      background: #f7fafc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border-right: 3px solid var(--accent);
+    }
+
+    .detail-item label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-item span {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ========== Responsive (Mobile First enhancements) ========== */
+    @media (max-width: 900px) {
+      .header {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .header-right {
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .logo-placeholder {
+        width: 42px;
+        height: 42px;
+        font-size: 11px;
+        flex-shrink: 0;
+      }
+
+      .company-name {
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .header-actions button {
+        padding: 8px 12px;
+        font-size: 12px;
+        flex: 1;
+        text-align: center;
+      }
+
+      .view {
+        padding: 16px 12px;
+      }
+
+      /* Search */
+      #search-view {
+        padding-top: 20px;
+        justify-content: flex-start;
+      }
+
+      .search-card {
+        padding: 24px 16px;
+        border-radius: 16px;
+      }
+
+      .search-card h2 {
+        font-size: 20px;
+      }
+
+      .search-box {
+        flex-direction: column;
+      }
+
+      .search-box input {
+        width: 100%;
+        font-size: 16px; /* جلوگیری از زوم شدن در iOS */
+        padding: 14px 16px;
+      }
+
+      .search-box .btn {
+        width: 100%;
+        padding: 14px;
+      }
+
+      .quick-actions {
+        flex-direction: column;
+      }
+
+      .quick-actions .btn {
+        width: 100%;
+        padding: 13px;
+      }
+
+      /* List */
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .toolbar h2 {
+        font-size: 17px;
+      }
+
+      .toolbar > div {
+        display: flex;
+        gap: 8px;
+      }
+
+      .toolbar .btn {
+        flex: 1;
+        padding: 11px 8px;
+        font-size: 13px;
+      }
+
+      .filters {
+        flex-direction: column;
+      }
+
+      .filters select,
+      .filters input {
+        width: 100%;
+        padding: 11px 12px;
+        font-size: 14px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 9px 7px;
+      }
+
+      .actions-cell {
+        white-space: nowrap;
+      }
+
+      .actions-cell button {
+        padding: 6px 8px;
+        font-size: 11px;
+        margin: 1px;
+      }
+
+      /* Form */
+      .form-card {
+        padding: 18px 14px;
+        border-radius: 14px;
+      }
+
+      .form-card h2 {
+        font-size: 18px;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+
+      .tab-btn {
+        width: 100%;
+        padding: 12px;
+        text-align: center;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        font-size: 16px; /* جلوگیری از زوم iOS */
+        padding: 12px 14px;
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+
+      .form-actions .btn {
+        width: 100%;
+        padding: 14px;
+      }
+
+      /* Modal */
+      .modal {
+        padding: 18px 14px;
+        max-height: 85vh;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .company-name {
+        font-size: 12px;
+      }
+
+      .badge {
+        font-size: 10px;
+        padding: 2px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-right">
+      <div class="logo-placeholder" id="logo-placeholder">لوگو</div>
+      <div class="company-name">شرکت تعاونی مسکن پرسنل لشکر ۸۸ زرهی زاهدان</div>
+    </div>
+    <div class="header-actions">
+      <button onclick="showView('search')">صفحه اصلی</button>
+      <button onclick="showDashboard()">داشبورد</button>
+      <button onclick="showAllMembers()">همه اعضا</button>
+      <button onclick="showAddForm()">+ عضو جدید</button>
+      <button onclick="openSheetsSettings()">اتصال گوگل‌شیت</button>
+      <button onclick="syncFromSheets()" title="دریافت از گوگل‌شیت">↓ دریافت</button>
+      <button onclick="syncToSheets()" title="ارسال به گوگل‌شیت">↑ ارسال</button>
+    </div>
+  </header>
+
+  <!-- Google Sheets Settings Modal -->
+  <div class="modal-overlay" id="sheets-modal">
+    <div class="modal" style="max-width:560px;">
+      <h3 style="color:var(--primary); margin-bottom:14px;">اتصال به Google Sheets</h3>
+      <p style="font-size:13px; color:#555; margin-bottom:14px; line-height:1.7;">
+        آدرس Web App اسکریپت گوگل را وارد کنید. راهنمای ساخت آن در پایین همین صفحه آمده است.
+      </p>
+      <div style="margin-bottom:14px;">
+        <label style="font-weight:bold; display:block; margin-bottom:6px;">آدرس Web App</label>
+        <input type="text" id="sheets-url" placeholder="https://script.google.com/macros/s/..../exec" style="width:100%; padding:10px 12px; border:1px solid #ccc; border-radius:8px; font-size:13px;" />
+      </div>
+      <div style="background:#f7fafc; border-radius:10px; padding:14px; font-size:12px; color:#444; margin-bottom:16px; line-height:1.8;">
+        <strong>راهنمای سریع:</strong><br>
+        ۱. یک Google Sheet جدید بسازید<br>
+        ۲. از منوی Extensions → Apps Script اسکریپت را باز کنید<br>
+        ۳. کد اسکریپت را که پایین پیام براتان می‌فرستم داخل آن قرار دهید<br>
+        ۴. Deploy → New deployment → Web app<br>
+        ۵. Execute as: Me | Who has access: Anyone<br>
+        ۶. آدرس داده شده را اینجا بچسبانید و ذخیره کنید
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSheetsSettings()">ذخیره آدرس</button>
+        <button class="btn btn-outline" onclick="closeSheetsSettings()">بستن</button>
+      </div>
+      <div id="sheets-status" style="margin-top:12px; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- ========== DASHBOARD VIEW ========== -->
+  <div id="dashboard-view" class="view">
+    <h2 style="color:var(--primary); margin-bottom:20px; font-size:22px;">داشبورد آماری</h2>
+    <div id="dashboard-cards" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px; margin-bottom:28px;"></div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
+      <div style="background:white; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+        <h3 style="color:var(--primary); margin-bottom:14px; font-size:16px;">توزیع اعضا</h3>
+        <div id="dash-distribution"></div>
+      </div>
+      <div style="background:white; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+        <h3 style="color:var(--primary); margin-bottom:14px; font-size:16px;">املاک اشتراکی</h3>
+        <div id="dash-shared"></div>
+      </div>
+      <div style="background:white; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+        <h3 style="color:var(--primary); margin-bottom:14px; font-size:16px;">جمع مبالغ واریزی</h3>
+        <div id="dash-payments"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SEARCH VIEW ========== -->
+  <div id="search-view" class="view active">
+    <div class="search-card">
+      <h2>جستجوی اعضا</h2>
+      <p>جستجو در تمام اطلاعات اعضا (نام، کد ملی، شماره پرسنلی، پروژه، پلاک و ...)</p>
+      <div class="search-box">
+        <input type="text" id="main-search" placeholder="عبارت مورد نظر را وارد کنید..." onkeydown="if(event.key==='Enter') doSearch()" />
+        <button class="btn btn-primary" onclick="doSearch()">جستجو</button>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-outline" onclick="showAllMembers()">نمایش همه اعضا</button>
+        <button class="btn btn-accent" onclick="showAddForm()">ثبت عضو جدید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LIST VIEW ========== -->
+  <div id="list-view" class="view">
+    <div class="toolbar">
+      <h2 id="list-title">لیست اعضا</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-accent" onclick="showAddForm()">+ عضو جدید</button>
+        <button class="btn btn-outline" onclick="openImportModal()">ورود از اکسل (Import)</button>
+        <button class="btn btn-outline" onclick="exportCSV()">خروجی اکسل (Export)</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <select id="filter-type" onchange="applyFilters()">
+        <option value="all">همه پروژه‌ها</option>
+        <option value="land">فقط زمین</option>
+        <option value="apartment">فقط آپارتمان</option>
+        <option value="both">هر دو پروژه</option>
+      </select>
+      <input type="text" id="filter-text" placeholder="فیلتر متنی..." oninput="applyFilters()" />
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>نام و نام خانوادگی</th>
+            <th>کد ملی</th>
+            <th>شماره پرسنلی</th>
+            <th>شماره تماس</th>
+            <th>نوع پروژه</th>
+            <th>نام پروژه</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="members-tbody">
+        </tbody>
+      </table>
+    </div>
+    <div id="empty-list" class="empty-state" style="display:none;">
+      <h3>هیچ عضوی یافت نشد</h3>
+      <p>می‌توانید عضو جدید ثبت کنید.</p>
+    </div>
+  </div>
+
+  <!-- ========== FORM VIEW ========== -->
+  <div id="form-view" class="view">
+    <div class="form-card">
+      <h2 id="form-title">ثبت عضو جدید</h2>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('land')">پروژه زمین</button>
+        <button class="tab-btn" onclick="switchTab('apartment')">پروژه آپارتمان</button>
+      </div>
+      <p style="font-size:13px; color:#5a6a7a; margin-bottom:18px;">
+        می‌توانید فقط یکی از بخش‌ها یا هر دو را پر کنید. اطلاعات هر دو تب با هم ذخیره می‌شوند.
+      </p>
+
+      <form id="member-form" onsubmit="return false;">
+        <input type="hidden" id="edit-id" value="" />
+
+        <!-- LAND TAB -->
+        <div id="tab-land" class="tab-content active">
+          <div class="form-section">
+            <h3>اطلاعات پروژه زمین</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>نام پروژه</label>
+                <input type="text" id="land-projectName" />
+              </div>
+              <div class="form-group">
+                <label>گروه</label>
+                <input type="text" id="land-group" />
+              </div>
+              <div class="form-group">
+                <label>شماره پرسنلی</label>
+                <input type="text" id="land-personnelNo" />
+              </div>
+              <div class="form-group">
+                <label>نام و نام خانوادگی</label>
+                <input type="text" id="land-fullName" />
+              </div>
+              <div class="form-group">
+                <label>نام پدر</label>
+                <input type="text" id="land-fatherName" />
+              </div>
+              <div class="form-group">
+                <label>کد ملی</label>
+                <input type="text" id="land-nationalId" />
+              </div>
+              <div class="form-group">
+                <label>شماره شناسنامه</label>
+                <input type="text" id="land-idCardNo" />
+              </div>
+              <div class="form-group">
+                <label>تاریخ تولد</label>
+                <input type="text" id="land-birthDate" placeholder="مثال: 1365/05/12" />
+              </div>
+              <div class="form-group">
+                <label>شماره تماس</label>
+                <input type="text" id="land-phone" />
+              </div>
+              <div class="form-group">
+                <label>شماره قطعه</label>
+                <input type="text" id="land-plotNo" />
+              </div>
+              <div class="form-group">
+                <label>شماره بلوک</label>
+                <input type="text" id="land-blockNo" />
+              </div>
+              <div class="form-group">
+                <label>شماره محله</label>
+                <input type="text" id="land-neighborhoodNo" />
+              </div>
+              <div class="form-group">
+                <label>پهنه</label>
+                <input type="text" id="land-zone" />
+              </div>
+              <div class="form-group">
+                <label>پلاک فرعی</label>
+                <input type="text" id="land-subPlaque" />
+              </div>
+              <div class="form-group">
+                <label>پلاک اصلی</label>
+                <input type="text" id="land-mainPlaque" />
+              </div>
+              <div class="form-group">
+                <label>متراژ</label>
+                <input type="text" id="land-area" />
+              </div>
+              <div class="form-group">
+                <label>کاربری</label>
+                <input type="text" id="land-usage" />
+              </div>
+              <div class="form-group">
+                <label>امریه معاونت</label>
+                <input type="text" id="land-deputyOrder" />
+              </div>
+              <div class="form-group">
+                <label>مجوز انتقال</label>
+                <input type="text" id="land-transferPermit" />
+              </div>
+              <div class="form-group">
+                <label>سهم عضو</label>
+                <input type="text" id="land-share" />
+              </div>
+              <div class="form-group">
+                <label>نوع امتیاز</label>
+                <input type="text" id="land-privilegeType" />
+              </div>
+              <div class="form-group">
+                <label>مبلغ واریزی</label>
+                <input type="text" id="land-paidAmount" />
+              </div>
+              <div class="form-group full">
+                <label>ملاحظات</label>
+                <textarea id="land-notes" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APARTMENT TAB -->
+        <div id="tab-apartment" class="tab-content">
+          <div class="form-section">
+            <h3>اطلاعات پروژه آپارتمان</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>نام پروژه</label>
+                <input type="text" id="apt-projectName" />
+              </div>
+              <div class="form-group">
+                <label>شماره پرسنلی</label>
+                <input type="text" id="apt-personnelNo" />
+              </div>
+              <div class="form-group">
+                <label>نام و نام خانوادگی</label>
+                <input type="text" id="apt-fullName" />
+              </div>
+              <div class="form-group">
+                <label>نام پدر</label>
+                <input type="text" id="apt-fatherName" />
+              </div>
+              <div class="form-group">
+                <label>کد ملی</label>
+                <input type="text" id="apt-nationalId" />
+              </div>
+              <div class="form-group">
+                <label>شماره شناسنامه</label>
+                <input type="text" id="apt-idCardNo" />
+              </div>
+              <div class="form-group">
+                <label>تاریخ تولد</label>
+                <input type="text" id="apt-birthDate" placeholder="مثال: 1365/05/12" />
+              </div>
+              <div class="form-group">
+                <label>شماره تماس</label>
+                <input type="text" id="apt-phone" />
+              </div>
+              <div class="form-group">
+                <label>شماره واحد</label>
+                <input type="text" id="apt-unitNo" />
+              </div>
+              <div class="form-group">
+                <label>شماره طبقه</label>
+                <input type="text" id="apt-floorNo" />
+              </div>
+              <div class="form-group">
+                <label>شماره بلوک</label>
+                <input type="text" id="apt-blockNo" />
+              </div>
+              <div class="form-group">
+                <label>پلاک فرعی واحد</label>
+                <input type="text" id="apt-subPlaque" />
+              </div>
+              <div class="form-group">
+                <label>متراژ</label>
+                <input type="text" id="apt-area" />
+              </div>
+              <div class="form-group">
+                <label>سهم عضو</label>
+                <input type="text" id="apt-share" />
+              </div>
+              <div class="form-group">
+                <label>نوع امتیاز</label>
+                <input type="text" id="apt-privilegeType" />
+              </div>
+              <div class="form-group">
+                <label>مبلغ واریزی</label>
+                <input type="text" id="apt-paidAmount" />
+              </div>
+              <div class="form-group full">
+                <label>ملاحظات</label>
+                <textarea id="apt-notes" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" onclick="saveMember(event)">ذخیره اطلاعات</button>
+          <button type="button" class="btn btn-outline" onclick="showView('search')">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <h3 id="detail-title">جزئیات عضو</h3>
+      <div id="detail-content"></div>
+      <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="editFromDetail()">ویرایش</button>
+        <button class="btn btn-outline" onclick="printMember(currentDetailId)">چاپ</button>
+        <button class="btn btn-outline" onclick="closeModal()">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Choice Modal -->
+  <div class="modal-overlay" id="print-modal">
+    <div class="modal" style="max-width:440px;">
+      <h3 style="color:var(--primary); margin-bottom:14px;">انتخاب نوع چاپ</h3>
+      <div id="print-modal-body">
+        <p style="font-size:14px; color:#555; margin-bottom:18px;">کدام اطلاعات چاپ شود؟</p>
+        <div style="display:flex; flex-direction:column; gap:10px;" id="print-options">
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-outline" onclick="closePrintModal()" style="width:100%;">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div class="modal-overlay" id="import-modal">
+    <div class="modal" style="max-width:720px;">
+      <h3 style="color:var(--primary); margin-bottom:16px;">ورود اطلاعات از اکسل (Import)</h3>
+
+      <!-- Step 1: Select type + file -->
+      <div id="import-step1">
+        <div style="margin-bottom:18px;">
+          <label style="font-weight:bold; display:block; margin-bottom:8px;">این فایل مربوط به کدام اعضا است؟</label>
+          <div style="display:flex; gap:20px;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="radio" name="import-type" value="land" checked />
+              اعضای زمین
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="radio" name="import-type" value="apartment" />
+              اعضای آپارتمان
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-weight:bold; display:block; margin-bottom:8px;">انتخاب فایل اکسل یا CSV</label>
+          <input type="file" id="import-file" accept=".csv, .xlsx, .xls, .txt" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px;" />
+        </div>
+
+        <div style="background:#f7fafc; border-radius:10px; padding:14px; font-size:13px; color:#444; margin-bottom:20px; line-height:1.7;">
+          <strong>راهنما:</strong><br>
+          • فایل می‌تواند Excel یا CSV باشد.<br>
+          • ردیف اول باید عنوان ستون‌ها باشد.<br>
+          • در مرحله بعد خودت مشخص می‌کنی هر ستون مربوط به کدام فیلد است.
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="readFileAndShowMapping()">ادامه و تنظیم ستون‌ها</button>
+          <button class="btn btn-outline" onclick="closeImportModal()">انصراف</button>
+        </div>
+        <div id="import-status" style="margin-top:16px; font-size:14px;"></div>
+      </div>
+
+      <!-- Step 2: Column Mapping -->
+      <div id="import-step2" style="display:none;">
+        <p style="margin-bottom:14px; font-size:14px; color:#555;">
+          برای هر ستون فایل اکسل، مشخص کنید مربوط به کدام فیلد است. ستون‌هایی که نیاز ندارید را روی «--- نادیده گرفتن ---» بگذارید.
+        </p>
+        <div id="mapping-container" style="max-height:380px; overflow-y:auto; margin-bottom:18px; border:1px solid #e0e0e0; border-radius:10px; padding:12px;"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="confirmImportWithMapping()">تأیید و ورود اطلاعات</button>
+          <button class="btn btn-outline" onclick="backToImportStep1()">بازگشت</button>
+          <button class="btn btn-outline" onclick="closeImportModal()">انصراف</button>
+        </div>
+        <div id="import-status2" style="margin-top:14px; font-size:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== Data Layer ==========
+    const STORAGE_KEY = 'taavoni_maskan_members_v1';
+    const SHEETS_URL_KEY = 'taavoni_sheets_url';
+
+    function loadMembers() {
+      try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (!data) return [];
+        const parsed = JSON.parse(data);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        console.error('خطا در خواندن اطلاعات:', e);
+        return [];
+      }
+    }
+
+    function saveMembers(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        const check = localStorage.getItem(STORAGE_KEY);
+        if (!check) {
+          alert('خطا: مرورگر اجازه ذخیره‌سازی نداد. لطفاً از حالت ناشناس (Incognito) خارج شوید یا مرورگر دیگری امتحان کنید.');
+          return false;
+        }
+        return true;
+      } catch (e) {
+        console.error('خطا در ذخیره اطلاعات:', e);
+        alert('خطا در ذخیره‌سازی اطلاعات. ممکن است حافظه مرورگر پر باشد یا دسترسی محدود شده باشد.');
+        return false;
+      }
+    }
+
+    // ========== Google Sheets ==========
+    function getSheetsUrl() {
+      return (localStorage.getItem(SHEETS_URL_KEY) || '').trim();
+    }
+
+    function openSheetsSettings() {
+      document.getElementById('sheets-url').value = getSheetsUrl();
+      document.getElementById('sheets-status').innerHTML = '';
+      document.getElementById('sheets-modal').classList.add('active');
+    }
+
+    function closeSheetsSettings() {
+      document.getElementById('sheets-modal').classList.remove('active');
+    }
+
+    function saveSheetsSettings() {
+      const url = document.getElementById('sheets-url').value.trim();
+      if (!url) {
+        document.getElementById('sheets-status').innerHTML = '<span style="color:#c62828;">آدرس را وارد کنید.</span>';
+        return;
+      }
+      if (!url.includes('script.google.com')) {
+        document.getElementById('sheets-status').innerHTML = '<span style="color:#c62828;">آدرس باید مربوط به Google Apps Script باشد.</span>';
+        return;
+      }
+      localStorage.setItem(SHEETS_URL_KEY, url);
+      document.getElementById('sheets-status').innerHTML = '<span style="color:#2e7d32;">آدرس ذخیره شد.</span>';
+    }
+
+    async function syncToSheets() {
+      const url = getSheetsUrl();
+      if (!url) {
+        alert('ابتدا از دکمه «اتصال گوگل‌شیت» آدرس Web App را تنظیم کنید.');
+        openSheetsSettings();
+        return;
+      }
+      const members = loadMembers();
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors', // Apps Script often needs this for simple POST
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: 'save', members: members })
+        });
+        // With no-cors we can't read response; assume success if no throw
+        alert('اطلاعات به گوگل‌شیت ارسال شد.\n(اگر اسکریپت درست تنظیم شده باشد، داده‌ها ذخیره شده‌اند)\nتعداد رکورد: ' + members.length);
+      } catch (e) {
+        console.error(e);
+        // Try alternative with cors
+        try {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'save', members: members })
+          });
+          alert('اطلاعات به گوگل‌شیت ارسال شد.\nتعداد رکورد: ' + members.length);
+        } catch (e2) {
+          alert('خطا در ارسال به گوگل‌شیت:\n' + e2.message + '\n\nمطمئن شوید Web App روی حالت Anyone منتشر شده است.');
+        }
+      }
+    }
+
+    async function syncFromSheets() {
+      const url = getSheetsUrl();
+      if (!url) {
+        alert('ابتدا از دکمه «اتصال گوگل‌شیت» آدرس Web App را تنظیم کنید.');
+        openSheetsSettings();
+        return;
+      }
+      try {
+        const res = await fetch(url + '?action=load');
+        const data = await res.json();
+        if (!data || !Array.isArray(data.members)) {
+          alert('پاسخ نامعتبر از گوگل‌شیت دریافت شد.');
+          return;
+        }
+        if (!confirm('تعداد ' + data.members.length + ' عضو از گوگل‌شیت دریافت شد.\nاطلاعات فعلی دستگاه جایگزین شود؟')) {
+          return;
+        }
+        saveMembers(data.members);
+        alert('اطلاعات با موفقیت از گوگل‌شیت دریافت شد.');
+        showAllMembers();
+      } catch (e) {
+        console.error(e);
+        alert('خطا در دریافت از گوگل‌شیت:\n' + e.message + '\n\nآدرس Web App و دسترسی Anyone را بررسی کنید.');
+      }
+    }
+
+    function generateId() {
+      return 'm_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+    }
+
+    // ========== Views ==========
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId + '-view').classList.add('active');
+    }
+
+    function showAllMembers() {
+      currentFilter = { type: 'all', text: '' };
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-text').value = '';
+      document.getElementById('list-title').textContent = 'همه اعضا';
+      renderList(getMergedMembers());
+      showView('list');
+    }
+
+    function showDashboard() {
+      const members = getMergedMembers();
+      let onlyLand = 0, onlyApt = 0, both = 0;
+      let landPaid = 0, aptPaid = 0;
+      const landKeys = {}, aptKeys = {};
+
+      members.forEach(m => {
+        const hasL = !!m.land;
+        const hasA = !!m.apartment;
+        if (hasL && hasA) both++;
+        else if (hasL) onlyLand++;
+        else if (hasA) onlyApt++;
+
+        if (hasL) {
+          const p = parseFloat(String(m.land.paidAmount || '0').replace(/,/g, '')) || 0;
+          landPaid += p;
+          const k = getLandKey(m.land);
+          if (k && k !== '|||') {
+            if (!landKeys[k]) landKeys[k] = [];
+            landKeys[k].push(m);
+          }
+        }
+        if (hasA) {
+          const p = parseFloat(String(m.apartment.paidAmount || '0').replace(/,/g, '')) || 0;
+          aptPaid += p;
+          const k = getAptKey(m.apartment);
+          if (k && k !== '|||') {
+            if (!aptKeys[k]) aptKeys[k] = [];
+            aptKeys[k].push(m);
+          }
+        }
+      });
+
+      const sharedLand = Object.values(landKeys).filter(arr => arr.length > 1).length;
+      const sharedApt = Object.values(aptKeys).filter(arr => arr.length > 1).length;
+      const sharedLandPeople = Object.values(landKeys).filter(arr => arr.length > 1).reduce((s, a) => s + a.length, 0);
+      const sharedAptPeople = Object.values(aptKeys).filter(arr => arr.length > 1).reduce((s, a) => s + a.length, 0);
+      const total = members.length;
+
+      function formatNum(n) {
+        return n.toLocaleString('fa-IR');
+      }
+
+      // Cards
+      const cards = [
+        { label: 'کل اعضا', value: total, color: '#0a2540' },
+        { label: 'فقط زمین', value: onlyLand, color: '#2e7d32' },
+        { label: 'فقط آپارتمان', value: onlyApt, color: '#1565c0' },
+        { label: 'هر دو پروژه', value: both, color: '#c9a227' },
+        { label: 'قطعات اشتراکی', value: sharedLand, color: '#6a1b9a' },
+        { label: 'واحدهای اشتراکی', value: sharedApt, color: '#00838f' }
+      ];
+
+      document.getElementById('dashboard-cards').innerHTML = cards.map(c => `
+        <div style="background:white; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(0,0,0,0.08); border-top:4px solid ${c.color}; text-align:center;">
+          <div style="font-size:28px; font-weight:bold; color:${c.color}; margin-bottom:6px;">${formatNum(c.value)}</div>
+          <div style="font-size:13px; color:#555;">${c.label}</div>
+        </div>
+      `).join('');
+
+      // Distribution
+      document.getElementById('dash-distribution').innerHTML = `
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>فقط زمین</span><strong style="color:#2e7d32;">${formatNum(onlyLand)}</strong></div>
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>فقط آپارتمان</span><strong style="color:#1565c0;">${formatNum(onlyApt)}</strong></div>
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>هر دو پروژه</span><strong style="color:#c9a227;">${formatNum(both)}</strong></div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #eee; display:flex; justify-content:space-between;"><span>جمع کل</span><strong>${formatNum(total)}</strong></div>
+      `;
+
+      // Shared
+      document.getElementById('dash-shared').innerHTML = `
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>قطعات زمین اشتراکی</span><strong>${formatNum(sharedLand)}</strong></div>
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>تعداد شرکای زمین</span><strong>${formatNum(sharedLandPeople)}</strong></div>
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>واحدهای آپارتمان اشتراکی</span><strong>${formatNum(sharedApt)}</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span>تعداد شرکای آپارتمان</span><strong>${formatNum(sharedAptPeople)}</strong></div>
+      `;
+
+      // Payments
+      document.getElementById('dash-payments').innerHTML = `
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>جمع واریزی زمین</span><strong style="color:#2e7d32;">${formatNum(landPaid)}</strong></div>
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>جمع واریزی آپارتمان</span><strong style="color:#1565c0;">${formatNum(aptPaid)}</strong></div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #eee; display:flex; justify-content:space-between;"><span>جمع کل واریزی</span><strong style="color:#0a2540;">${formatNum(landPaid + aptPaid)}</strong></div>
+      `;
+
+      showView('dashboard');
+    }
+
+    function showAddForm() {
+      document.getElementById('form-title').textContent = 'ثبت عضو جدید';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('member-form').reset();
+      switchTab('land');
+      showView('form');
+    }
+
+    // ========== Tabs ==========
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      if (tab === 'land') {
+        document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+        document.getElementById('tab-land').classList.add('active');
+      } else {
+        document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+        document.getElementById('tab-apartment').classList.add('active');
+      }
+    }
+
+    // ========== Search ==========
+    function doSearch() {
+      const q = document.getElementById('main-search').value.trim().toLowerCase();
+      if (!q) {
+        showAllMembers();
+        return;
+      }
+      const members = getMergedMembers();
+      const results = members.filter(m => {
+        const allText = JSON.stringify(m).toLowerCase();
+        return allText.includes(q);
+      });
+      document.getElementById('list-title').textContent = `نتایج جستجو (${results.length} مورد)`;
+      renderList(results);
+      showView('list');
+    }
+
+    // ========== Merge members by Personnel Number ==========
+    function getMergedMembers() {
+      const raw = loadMembers();
+      const map = {};
+
+      raw.forEach(m => {
+        const pNo = ((m.land && m.land.personnelNo) || (m.apartment && m.apartment.personnelNo) || '').trim();
+        const key = pNo || m.id; // if no personnel number, keep separate
+
+        if (!map[key]) {
+          map[key] = {
+            id: m.id,
+            land: m.land ? { ...m.land } : null,
+            apartment: m.apartment ? { ...m.apartment } : null,
+            updatedAt: m.updatedAt
+          };
+        } else {
+          // Merge: fill missing project data
+          if (m.land && !map[key].land) {
+            map[key].land = { ...m.land };
+          } else if (m.land && map[key].land) {
+            Object.keys(m.land).forEach(k => {
+              if (!map[key].land[k] && m.land[k]) map[key].land[k] = m.land[k];
+            });
+          }
+          if (m.apartment && !map[key].apartment) {
+            map[key].apartment = { ...m.apartment };
+          } else if (m.apartment && map[key].apartment) {
+            Object.keys(m.apartment).forEach(k => {
+              if (!map[key].apartment[k] && m.apartment[k]) map[key].apartment[k] = m.apartment[k];
+            });
+          }
+        }
+      });
+
+      return Object.values(map);
+    }
+
+    // ========== Filters ==========
+    let currentFilter = { type: 'all', text: '' };
+
+    function applyFilters() {
+      currentFilter.type = document.getElementById('filter-type').value;
+      currentFilter.text = document.getElementById('filter-text').value.trim().toLowerCase();
+      let list = getMergedMembers();
+
+      if (currentFilter.type === 'land') {
+        list = list.filter(m => m.land && !m.apartment);
+      } else if (currentFilter.type === 'apartment') {
+        list = list.filter(m => m.apartment && !m.land);
+      } else if (currentFilter.type === 'both') {
+        list = list.filter(m => m.land && m.apartment);
+      }
+
+      if (currentFilter.text) {
+        list = list.filter(m => JSON.stringify(m).toLowerCase().includes(currentFilter.text));
+      }
+
+      renderList(list);
+    }
+
+    // ========== Render List ==========
+    function renderList(list) {
+      const tbody = document.getElementById('members-tbody');
+      const empty = document.getElementById('empty-list');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      list.forEach((m, idx) => {
+        const hasLand = !!m.land;
+        const hasApt = !!m.apartment;
+        let badge = '';
+        let projectNames = [];
+
+        if (hasLand && hasApt) {
+          badge = '<span class="badge badge-both">هر دو</span>';
+          if (m.land.projectName) projectNames.push(m.land.projectName);
+          if (m.apartment.projectName) projectNames.push(m.apartment.projectName);
+        } else if (hasLand) {
+          badge = '<span class="badge badge-land">زمین</span>';
+          if (m.land.projectName) projectNames.push(m.land.projectName);
+        } else if (hasApt) {
+          badge = '<span class="badge badge-apt">آپارتمان</span>';
+          if (m.apartment.projectName) projectNames.push(m.apartment.projectName);
+        }
+
+        const name = (m.land && m.land.fullName) || (m.apartment && m.apartment.fullName) || '-';
+        const nationalId = (m.land && m.land.nationalId) || (m.apartment && m.apartment.nationalId) || '-';
+        const personnelNo = (m.land && m.land.personnelNo) || (m.apartment && m.apartment.personnelNo) || '-';
+        const phone = (m.land && m.land.phone) || (m.apartment && m.apartment.phone) || '-';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${name}</td>
+          <td>${nationalId}</td>
+          <td>${personnelNo}</td>
+          <td>${phone}</td>
+          <td>${badge}</td>
+          <td>${projectNames.join(' / ') || '-'}</td>
+          <td class="actions-cell">
+            <button class="btn btn-outline" onclick="viewMember('${m.id}')">مشاهده</button>
+            <button class="btn btn-primary" onclick="editMember('${m.id}')">ویرایش</button>
+            <button class="btn btn-outline" onclick="printMember('${m.id}')">چاپ</button>
+            <button class="btn btn-danger" onclick="deleteMember('${m.id}')">حذف</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ========== Save Member ==========
+    function saveMember(e) {
+      try {
+        if (e) e.preventDefault();
+
+        const id = document.getElementById('edit-id').value || generateId();
+        const members = loadMembers();
+
+        // Collect land data
+        const landData = {
+          projectName: val('land-projectName'),
+          group: val('land-group'),
+          personnelNo: val('land-personnelNo'),
+          fullName: val('land-fullName'),
+          fatherName: val('land-fatherName'),
+          nationalId: val('land-nationalId'),
+          idCardNo: val('land-idCardNo'),
+          birthDate: val('land-birthDate'),
+          phone: val('land-phone'),
+          plotNo: val('land-plotNo'),
+          blockNo: val('land-blockNo'),
+          neighborhoodNo: val('land-neighborhoodNo'),
+          zone: val('land-zone'),
+          subPlaque: val('land-subPlaque'),
+          mainPlaque: val('land-mainPlaque'),
+          area: val('land-area'),
+          usage: val('land-usage'),
+          deputyOrder: val('land-deputyOrder'),
+          transferPermit: val('land-transferPermit'),
+          share: val('land-share'),
+          privilegeType: val('land-privilegeType'),
+          paidAmount: val('land-paidAmount'),
+          notes: val('land-notes')
+        };
+
+        // Collect apartment data
+        const aptData = {
+          projectName: val('apt-projectName'),
+          personnelNo: val('apt-personnelNo'),
+          fullName: val('apt-fullName'),
+          fatherName: val('apt-fatherName'),
+          nationalId: val('apt-nationalId'),
+          idCardNo: val('apt-idCardNo'),
+          birthDate: val('apt-birthDate'),
+          phone: val('apt-phone'),
+          unitNo: val('apt-unitNo'),
+          floorNo: val('apt-floorNo'),
+          blockNo: val('apt-blockNo'),
+          subPlaque: val('apt-subPlaque'),
+          area: val('apt-area'),
+          share: val('apt-share'),
+          privilegeType: val('apt-privilegeType'),
+          paidAmount: val('apt-paidAmount'),
+          notes: val('apt-notes')
+        };
+
+        // Check if sections have meaningful data
+        const hasLand = Object.values(landData).some(v => v && String(v).trim() !== '');
+        const hasApt = Object.values(aptData).some(v => v && String(v).trim() !== '');
+
+        if (!hasLand && !hasApt) {
+          alert('حداقل یکی از بخش‌های زمین یا آپارتمان باید پر شود.');
+          return;
+        }
+
+        const member = {
+          id: id,
+          land: hasLand ? landData : null,
+          apartment: hasApt ? aptData : null,
+          updatedAt: new Date().toISOString()
+        };
+
+        const existingIndex = members.findIndex(m => m.id === id);
+        if (existingIndex >= 0) {
+          members[existingIndex] = member;
+        } else {
+          members.push(member);
+        }
+
+        const saved = saveMembers(members);
+        if (saved) {
+          alert('اطلاعات با موفقیت ذخیره شد.\nتعداد کل اعضا: ' + members.length);
+          showAllMembers();
+        }
+      } catch (err) {
+        console.error(err);
+        alert('خطا در ذخیره اطلاعات:\n' + err.message);
+      }
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    // ========== Edit ==========
+    function findMemberById(id) {
+      // First try merged list
+      let m = getMergedMembers().find(x => x.id === id);
+      if (m) return m;
+      // Fallback to raw
+      return loadMembers().find(x => x.id === id) || null;
+    }
+
+    function editMember(id) {
+      const m = findMemberById(id);
+      if (!m) return;
+
+      document.getElementById('form-title').textContent = 'ویرایش عضو';
+      document.getElementById('edit-id').value = id;
+      document.getElementById('member-form').reset();
+
+      if (m.land) {
+        setVal('land-projectName', m.land.projectName);
+        setVal('land-group', m.land.group);
+        setVal('land-personnelNo', m.land.personnelNo);
+        setVal('land-fullName', m.land.fullName);
+        setVal('land-fatherName', m.land.fatherName);
+        setVal('land-nationalId', m.land.nationalId);
+        setVal('land-idCardNo', m.land.idCardNo);
+        setVal('land-birthDate', m.land.birthDate);
+        setVal('land-phone', m.land.phone);
+        setVal('land-plotNo', m.land.plotNo);
+        setVal('land-blockNo', m.land.blockNo);
+        setVal('land-neighborhoodNo', m.land.neighborhoodNo);
+        setVal('land-zone', m.land.zone);
+        setVal('land-subPlaque', m.land.subPlaque);
+        setVal('land-mainPlaque', m.land.mainPlaque);
+        setVal('land-area', m.land.area);
+        setVal('land-usage', m.land.usage);
+        setVal('land-deputyOrder', m.land.deputyOrder);
+        setVal('land-transferPermit', m.land.transferPermit);
+        setVal('land-share', m.land.share);
+        setVal('land-privilegeType', m.land.privilegeType);
+        setVal('land-paidAmount', m.land.paidAmount);
+        setVal('land-notes', m.land.notes);
+      }
+
+      if (m.apartment) {
+        setVal('apt-projectName', m.apartment.projectName);
+        setVal('apt-personnelNo', m.apartment.personnelNo);
+        setVal('apt-fullName', m.apartment.fullName);
+        setVal('apt-fatherName', m.apartment.fatherName);
+        setVal('apt-nationalId', m.apartment.nationalId);
+        setVal('apt-idCardNo', m.apartment.idCardNo);
+        setVal('apt-birthDate', m.apartment.birthDate);
+        setVal('apt-phone', m.apartment.phone);
+        setVal('apt-unitNo', m.apartment.unitNo);
+        setVal('apt-floorNo', m.apartment.floorNo);
+        setVal('apt-blockNo', m.apartment.blockNo);
+        setVal('apt-subPlaque', m.apartment.subPlaque);
+        setVal('apt-area', m.apartment.area);
+        setVal('apt-share', m.apartment.share);
+        setVal('apt-privilegeType', m.apartment.privilegeType);
+        setVal('apt-paidAmount', m.apartment.paidAmount);
+        setVal('apt-notes', m.apartment.notes);
+      }
+
+      switchTab(m.land ? 'land' : 'apartment');
+      showView('form');
+    }
+
+    function setVal(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.value = value || '';
+    }
+
+    // ========== Delete ==========
+    function deleteMember(id) {
+      if (!confirm('آیا از حذف این عضو مطمئن هستید؟\n(در صورت داشتن هر دو پروژه، هر دو حذف می‌شوند)')) return;
+      const target = findMemberById(id);
+      if (!target) return;
+
+      const pNo = ((target.land && target.land.personnelNo) || (target.apartment && target.apartment.personnelNo) || '').trim();
+      let members = loadMembers();
+
+      if (pNo) {
+        // Delete all records with same personnel number
+        members = members.filter(m => {
+          const mPNo = ((m.land && m.land.personnelNo) || (m.apartment && m.apartment.personnelNo) || '').trim();
+          return mPNo !== pNo;
+        });
+      } else {
+        members = members.filter(m => m.id !== id);
+      }
+
+      saveMembers(members);
+      applyFilters();
+    }
+
+    // ========== Partners (Shared Property) ==========
+    function getLandKey(land) {
+      if (!land) return '';
+      return [
+        (land.projectName || '').trim(),
+        (land.plotNo || '').trim(),
+        (land.blockNo || '').trim(),
+        (land.mainPlaque || '').trim()
+      ].join('|');
+    }
+
+    function getAptKey(apt) {
+      if (!apt) return '';
+      return [
+        (apt.projectName || '').trim(),
+        (apt.unitNo || '').trim(),
+        (apt.floorNo || '').trim(),
+        (apt.blockNo || '').trim()
+      ].join('|');
+    }
+
+    function findPartners(member, type) {
+      const all = getMergedMembers();
+      const partners = [];
+
+      if (type === 'land' && member.land) {
+        const key = getLandKey(member.land);
+        if (!key || key === '|||') return [];
+        all.forEach(m => {
+          if (m.id === member.id) return;
+          if (m.land && getLandKey(m.land) === key) {
+            partners.push(m);
+          }
+        });
+      }
+
+      if (type === 'apartment' && member.apartment) {
+        const key = getAptKey(member.apartment);
+        if (!key || key === '|||') return [];
+        all.forEach(m => {
+          if (m.id === member.id) return;
+          if (m.apartment && getAptKey(m.apartment) === key) {
+            partners.push(m);
+          }
+        });
+      }
+
+      return partners;
+    }
+
+    function renderMemberFields(data, fields) {
+      let html = '<div class="detail-grid">';
+      fields.forEach(([label, value]) => {
+        if (value) {
+          html += `<div class="detail-item"><label>${label}</label><span>${value}</span></div>`;
+        }
+      });
+      html += '</div>';
+      return html;
+    }
+
+    // ========== View Detail ==========
+    let currentDetailId = null;
+
+    function viewMember(id) {
+      const m = findMemberById(id);
+      if (!m) return;
+      currentDetailId = id;
+
+      let html = '';
+
+      // ===== عضو اصلی =====
+      html += `<div style="background:#e8f0fe; border:2px solid #1565c0; border-radius:12px; padding:16px; margin-bottom:16px;">`;
+      html += `<div style="font-weight:bold; color:#0a2540; margin-bottom:12px; font-size:15px;">👤 عضو اصلی</div>`;
+
+      if (m.land) {
+        html += `<h4 style="color:var(--primary);margin:10px 0 8px;">پروژه زمین</h4>`;
+        html += renderMemberFields(m.land, [
+          ['نام پروژه', m.land.projectName],
+          ['گروه', m.land.group],
+          ['شماره پرسنلی', m.land.personnelNo],
+          ['نام و نام خانوادگی', m.land.fullName],
+          ['نام پدر', m.land.fatherName],
+          ['کد ملی', m.land.nationalId],
+          ['شماره شناسنامه', m.land.idCardNo],
+          ['تاریخ تولد', m.land.birthDate],
+          ['شماره تماس', m.land.phone],
+          ['شماره قطعه', m.land.plotNo],
+          ['شماره بلوک', m.land.blockNo],
+          ['شماره محله', m.land.neighborhoodNo],
+          ['پهنه', m.land.zone],
+          ['پلاک فرعی', m.land.subPlaque],
+          ['پلاک اصلی', m.land.mainPlaque],
+          ['متراژ', m.land.area],
+          ['کاربری', m.land.usage],
+          ['امریه معاونت', m.land.deputyOrder],
+          ['مجوز انتقال', m.land.transferPermit],
+          ['سهم عضو', m.land.share],
+          ['نوع امتیاز', m.land.privilegeType],
+          ['مبلغ واریزی', m.land.paidAmount],
+          ['ملاحظات', m.land.notes]
+        ]);
+      }
+
+      if (m.apartment) {
+        html += `<h4 style="color:var(--primary);margin:14px 0 8px;">پروژه آپارتمان</h4>`;
+        html += renderMemberFields(m.apartment, [
+          ['نام پروژه', m.apartment.projectName],
+          ['شماره پرسنلی', m.apartment.personnelNo],
+          ['نام و نام خانوادگی', m.apartment.fullName],
+          ['نام پدر', m.apartment.fatherName],
+          ['کد ملی', m.apartment.nationalId],
+          ['شماره شناسنامه', m.apartment.idCardNo],
+          ['تاریخ تولد', m.apartment.birthDate],
+          ['شماره تماس', m.apartment.phone],
+          ['شماره واحد', m.apartment.unitNo],
+          ['شماره طبقه', m.apartment.floorNo],
+          ['شماره بلوک', m.apartment.blockNo],
+          ['پلاک فرعی واحد', m.apartment.subPlaque],
+          ['متراژ', m.apartment.area],
+          ['سهم عضو', m.apartment.share],
+          ['نوع امتیاز', m.apartment.privilegeType],
+          ['مبلغ واریزی', m.apartment.paidAmount],
+          ['ملاحظات', m.apartment.notes]
+        ]);
+      }
+
+      html += `</div>`;
+
+      // ===== شرکای زمین =====
+      if (m.land) {
+        const landPartners = findPartners(m, 'land');
+        if (landPartners.length > 0) {
+          html += `<div style="background:#fff8e1; border:2px solid #c9a227; border-radius:12px; padding:16px; margin-bottom:16px;">`;
+          html += `<div style="font-weight:bold; color:#7a5c00; margin-bottom:12px; font-size:15px;">🤝 شرکای زمین (${landPartners.length} نفر)</div>`;
+
+          landPartners.forEach((p, i) => {
+            const name = (p.land && p.land.fullName) || '-';
+            const pNo = (p.land && p.land.personnelNo) || '-';
+            const share = (p.land && p.land.share) || '-';
+            const phone = (p.land && p.land.phone) || '-';
+            html += `
+              <div style="background:white; border-radius:8px; padding:12px; margin-bottom:8px; border-right:4px solid #c9a227;">
+                <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${name}</div>
+                <div class="detail-grid">
+                  <div class="detail-item"><label>شماره پرسنلی</label><span>${pNo}</span></div>
+                  <div class="detail-item"><label>سهم عضو</label><span>${share}</span></div>
+                  <div class="detail-item"><label>شماره تماس</label><span>${phone}</span></div>
+                  <div class="detail-item"><label>کد ملی</label><span>${(p.land && p.land.nationalId) || '-'}</span></div>
+                </div>
+                <button class="btn btn-outline" style="margin-top:8px; padding:5px 12px; font-size:12px;" onclick="viewMember('${p.id}')">مشاهده کامل</button>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+      }
+
+      // ===== شرکای آپارتمان =====
+      if (m.apartment) {
+        const aptPartners = findPartners(m, 'apartment');
+        if (aptPartners.length > 0) {
+          html += `<div style="background:#e8f5e9; border:2px solid #2e7d32; border-radius:12px; padding:16px; margin-bottom:16px;">`;
+          html += `<div style="font-weight:bold; color:#1b5e20; margin-bottom:12px; font-size:15px;">🤝 شرکای آپارتمان (${aptPartners.length} نفر)</div>`;
+
+          aptPartners.forEach((p, i) => {
+            const name = (p.apartment && p.apartment.fullName) || '-';
+            const pNo = (p.apartment && p.apartment.personnelNo) || '-';
+            const share = (p.apartment && p.apartment.share) || '-';
+            const phone = (p.apartment && p.apartment.phone) || '-';
+            html += `
+              <div style="background:white; border-radius:8px; padding:12px; margin-bottom:8px; border-right:4px solid #2e7d32;">
+                <div style="font-weight:bold; margin-bottom:6px;">${i + 1}. ${name}</div>
+                <div class="detail-grid">
+                  <div class="detail-item"><label>شماره پرسنلی</label><span>${pNo}</span></div>
+                  <div class="detail-item"><label>سهم عضو</label><span>${share}</span></div>
+                  <div class="detail-item"><label>شماره تماس</label><span>${phone}</span></div>
+                  <div class="detail-item"><label>کد ملی</label><span>${(p.apartment && p.apartment.nationalId) || '-'}</span></div>
+                </div>
+                <button class="btn btn-outline" style="margin-top:8px; padding:5px 12px; font-size:12px;" onclick="viewMember('${p.id}')">مشاهده کامل</button>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+      }
+
+      document.getElementById('detail-content').innerHTML = html || '<p>اطلاعاتی وجود ندارد.</p>';
+      document.getElementById('detail-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').classList.remove('active');
+      currentDetailId = null;
+    }
+
+    function editFromDetail() {
+      if (currentDetailId) {
+        closeModal();
+        editMember(currentDetailId);
+      }
+    }
+
+    // ========== Export ==========
+    function exportCSV() {
+      const members = loadMembers();
+      if (members.length === 0) {
+        alert('هیچ داده‌ای برای خروجی وجود ندارد.');
+        return;
+      }
+
+      let rows = [];
+      const headers = [
+        'نوع','نام پروژه','گروه','شماره پرسنلی','نام و نام خانوادگی','نام پدر','کد ملی',
+        'شماره شناسنامه','تاریخ تولد','شماره تماس','شماره قطعه/واحد','شماره بلوک',
+        'شماره محله','پهنه','پلاک فرعی','پلاک اصلی','متراژ','کاربری','امریه معاونت',
+        'مجوز انتقال','سهم عضو','نوع امتیاز','مبلغ واریزی','ملاحظات'
+      ];
+      rows.push(headers.join(','));
+
+      members.forEach(m => {
+        if (m.land) {
+          const l = m.land;
+          rows.push([
+            'زمین', l.projectName, l.group, l.personnelNo, l.fullName, l.fatherName, l.nationalId,
+            l.idCardNo, l.birthDate, l.phone, l.plotNo, l.blockNo, l.neighborhoodNo, l.zone,
+            l.subPlaque, l.mainPlaque, l.area, l.usage, l.deputyOrder, l.transferPermit,
+            l.share, l.privilegeType, l.paidAmount, (l.notes || '').replace(/,/g, '؛')
+          ].map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(','));
+        }
+        if (m.apartment) {
+          const a = m.apartment;
+          rows.push([
+            'آپارتمان', a.projectName, '', a.personnelNo, a.fullName, a.fatherName, a.nationalId,
+            a.idCardNo, a.birthDate, a.phone, a.unitNo, a.blockNo, '', '',
+            a.subPlaque, '', a.area, '', '', '',
+            a.share, a.privilegeType, a.paidAmount, (a.notes || '').replace(/,/g, '؛')
+          ].map(v => `"${(v || '').toString().replace(/"/g, '""')}"`).join(','));
+        }
+      });
+
+      const csvContent = '\uFEFF' + rows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'اعضای_تعاونی_مسکن_' + new Date().toISOString().slice(0,10) + '.csv';
+      link.click();
+    }
+
+    // ========== Import ==========
+    // ========== Import with Column Mapping ==========
+    let importState = {
+      type: 'land',
+      headers: [],
+      dataRows: [],
+      mapping: {}
+    };
+
+    const LAND_FIELDS = [
+      { key: 'projectName', label: 'نام پروژه' },
+      { key: 'group', label: 'گروه' },
+      { key: 'personnelNo', label: 'شماره پرسنلی' },
+      { key: 'fullName', label: 'نام و نام خانوادگی' },
+      { key: 'fatherName', label: 'نام پدر' },
+      { key: 'nationalId', label: 'کد ملی' },
+      { key: 'idCardNo', label: 'شماره شناسنامه' },
+      { key: 'birthDate', label: 'تاریخ تولد' },
+      { key: 'phone', label: 'شماره تماس' },
+      { key: 'plotNo', label: 'شماره قطعه' },
+      { key: 'blockNo', label: 'شماره بلوک' },
+      { key: 'neighborhoodNo', label: 'شماره محله' },
+      { key: 'zone', label: 'پهنه' },
+      { key: 'subPlaque', label: 'پلاک فرعی' },
+      { key: 'mainPlaque', label: 'پلاک اصلی' },
+      { key: 'area', label: 'متراژ' },
+      { key: 'usage', label: 'کاربری' },
+      { key: 'deputyOrder', label: 'امریه معاونت' },
+      { key: 'transferPermit', label: 'مجوز انتقال' },
+      { key: 'share', label: 'سهم عضو' },
+      { key: 'privilegeType', label: 'نوع امتیاز' },
+      { key: 'paidAmount', label: 'مبلغ واریزی' },
+      { key: 'notes', label: 'ملاحظات' }
+    ];
+
+    const APT_FIELDS = [
+      { key: 'projectName', label: 'نام پروژه' },
+      { key: 'personnelNo', label: 'شماره پرسنلی' },
+      { key: 'fullName', label: 'نام و نام خانوادگی' },
+      { key: 'fatherName', label: 'نام پدر' },
+      { key: 'nationalId', label: 'کد ملی' },
+      { key: 'idCardNo', label: 'شماره شناسنامه' },
+      { key: 'birthDate', label: 'تاریخ تولد' },
+      { key: 'phone', label: 'شماره تماس' },
+      { key: 'unitNo', label: 'شماره واحد' },
+      { key: 'floorNo', label: 'شماره طبقه' },
+      { key: 'blockNo', label: 'شماره بلوک' },
+      { key: 'subPlaque', label: 'پلاک فرعی واحد' },
+      { key: 'area', label: 'متراژ' },
+      { key: 'share', label: 'سهم عضو' },
+      { key: 'privilegeType', label: 'نوع امتیاز' },
+      { key: 'paidAmount', label: 'مبلغ واریزی' },
+      { key: 'notes', label: 'ملاحظات' }
+    ];
+
+    function openImportModal() {
+      document.getElementById('import-file').value = '';
+      document.getElementById('import-status').innerHTML = '';
+      document.getElementById('import-status2').innerHTML = '';
+      document.getElementById('import-step1').style.display = 'block';
+      document.getElementById('import-step2').style.display = 'none';
+      document.getElementById('import-modal').classList.add('active');
+    }
+
+    function closeImportModal() {
+      document.getElementById('import-modal').classList.remove('active');
+    }
+
+    function backToImportStep1() {
+      document.getElementById('import-step1').style.display = 'block';
+      document.getElementById('import-step2').style.display = 'none';
+      document.getElementById('import-status').innerHTML = '';
+    }
+
+    function readFileAndShowMapping() {
+      const fileInput = document.getElementById('import-file');
+      const statusEl = document.getElementById('import-status');
+      const type = document.querySelector('input[name="import-type"]:checked').value;
+
+      if (!fileInput.files || !fileInput.files[0]) {
+        statusEl.innerHTML = '<span style="color:#c62828;">لطفاً یک فایل انتخاب کنید.</span>';
+        return;
+      }
+
+      const file = fileInput.files[0];
+      statusEl.innerHTML = '<span style="color:#1565c0;">در حال خواندن فایل...</span>';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          let rows = [];
+          if (typeof XLSX !== 'undefined') {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+          } else {
+            const text = new TextDecoder('utf-8').decode(e.target.result);
+            rows = parseCSV(text);
+          }
+
+          if (!rows || rows.length < 2) {
+            statusEl.innerHTML = '<span style="color:#c62828;">فایل خالی است یا داده ندارد.</span>';
+            return;
+          }
+
+          const headers = rows[0].map(h => String(h || '').trim());
+          const dataRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
+
+          importState = {
+            type: type,
+            headers: headers,
+            dataRows: dataRows,
+            mapping: {}
+          };
+
+          // Auto-suggest mapping based on similar names
+          const fields = type === 'land' ? LAND_FIELDS : APT_FIELDS;
+          headers.forEach((h, idx) => {
+            const lower = h.toLowerCase().replace(/\s+/g, '');
+            let found = '';
+            for (const f of fields) {
+              const fl = f.label.replace(/\s+/g, '');
+              if (h === f.label || lower.includes(fl) || fl.includes(lower) || lower.includes(f.key.toLowerCase())) {
+                found = f.key;
+                break;
+              }
+            }
+            importState.mapping[idx] = found;
+          });
+
+          renderMappingUI();
+          document.getElementById('import-step1').style.display = 'none';
+          document.getElementById('import-step2').style.display = 'block';
+          document.getElementById('import-status2').innerHTML = '';
+        } catch (err) {
+          console.error(err);
+          statusEl.innerHTML = '<span style="color:#c62828;">خطا در خواندن فایل: ' + err.message + '</span>';
+        }
+      };
+      reader.onerror = function() {
+        statusEl.innerHTML = '<span style="color:#c62828;">خطا در خواندن فایل.</span>';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderMappingUI() {
+      const container = document.getElementById('mapping-container');
+      const fields = importState.type === 'land' ? LAND_FIELDS : APT_FIELDS;
+      let html = '';
+
+      importState.headers.forEach((header, idx) => {
+        const current = importState.mapping[idx] || '';
+        html += `
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; padding:8px; background:#f9fbfd; border-radius:8px;">
+            <div style="min-width:140px; font-weight:600; font-size:13px; color:#333;">${header || '(بدون عنوان)'}</div>
+            <div style="color:#888; font-size:12px;">←</div>
+            <select onchange="importState.mapping[${idx}] = this.value" style="flex:1; min-width:180px; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:13px;">
+              <option value="">--- نادیده گرفتن ---</option>
+              ${fields.map(f => `<option value="${f.key}" ${current === f.key ? 'selected' : ''}>${f.label}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html || '<p>ستونی پیدا نشد.</p>';
+    }
+
+    function confirmImportWithMapping() {
+      const statusEl = document.getElementById('import-status2');
+      const fields = importState.type === 'land' ? LAND_FIELDS : APT_FIELDS;
+      const members = loadMembers();
+      let added = 0;
+      let updated = 0;
+
+      const mappedCount = Object.values(importState.mapping).filter(v => v).length;
+      if (mappedCount === 0) {
+        statusEl.innerHTML = '<span style="color:#c62828;">حداقل یک ستون را به یک فیلد وصل کنید.</span>';
+        return;
+      }
+
+      importState.dataRows.forEach(row => {
+        const mapped = {};
+        fields.forEach(f => mapped[f.key] = '');
+
+        importState.headers.forEach((_, idx) => {
+          const fieldKey = importState.mapping[idx];
+          if (fieldKey) {
+            mapped[fieldKey] = row[idx] !== undefined ? String(row[idx]).trim() : '';
+          }
+        });
+
+        if (!Object.values(mapped).some(v => v)) return;
+
+        const pNo = (mapped.personnelNo || '').trim();
+
+        // Try to find existing member with same personnel number
+        let existing = null;
+        if (pNo) {
+          existing = members.find(m => {
+            const mPNo = ((m.land && m.land.personnelNo) || (m.apartment && m.apartment.personnelNo) || '').trim();
+            return mPNo === pNo;
+          });
+        }
+
+        if (existing) {
+          // Merge into existing record
+          if (importState.type === 'land') {
+            existing.land = mapped;
+          } else {
+            existing.apartment = mapped;
+          }
+          existing.updatedAt = new Date().toISOString();
+          updated++;
+        } else {
+          const newMember = {
+            id: generateId(),
+            land: importState.type === 'land' ? mapped : null,
+            apartment: importState.type === 'apartment' ? mapped : null,
+            updatedAt: new Date().toISOString()
+          };
+          members.push(newMember);
+          added++;
+        }
+      });
+
+      if (added === 0 && updated === 0) {
+        statusEl.innerHTML = '<span style="color:#c62828;">هیچ ردیف معتبری برای ورود پیدا نشد.</span>';
+        return;
+      }
+
+      const saved = saveMembers(members);
+      if (saved) {
+        let msg = '✅ ';
+        if (added) msg += `${added} عضو جدید اضافه شد. `;
+        if (updated) msg += `${updated} عضو موجود به‌روزرسانی شد (ادغام شد).`;
+        statusEl.innerHTML = `<span style="color:#2e7d32;">${msg}</span>`;
+        setTimeout(() => {
+          closeImportModal();
+          showAllMembers();
+        }, 1500);
+      }
+    }
+
+    function parseCSV(text) {
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      return lines.map(line => {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"') {
+            inQuotes = !inQuotes;
+          } else if (char === ',' && !inQuotes) {
+            result.push(current);
+            current = '';
+          } else {
+            current += char;
+          }
+        }
+        result.push(current);
+        return result;
+      });
+    }
+
+    // ========== Print ==========
+    let printTargetId = null;
+
+    function printMember(id) {
+      if (!id) {
+        alert('شناسه عضو نامعتبر است.');
+        return;
+      }
+      const m = findMemberById(id);
+      if (!m) {
+        alert('عضو پیدا نشد.');
+        return;
+      }
+
+      printTargetId = id;
+      const hasLand = !!m.land;
+      const hasApt = !!m.apartment;
+      const landPartners = hasLand ? findPartners(m, 'land') : [];
+      const aptPartners = hasApt ? findPartners(m, 'apartment') : [];
+
+      // Build dynamic options
+      let optionsHtml = '';
+
+      if (hasLand) {
+        optionsHtml += `<button class="btn btn-primary" onclick="doPrint('land')">فقط اطلاعات زمین (عضو اصلی)</button>`;
+        if (landPartners.length > 0) {
+          optionsHtml += `<button class="btn btn-accent" onclick="doPrint('land_partners')">زمین + همه شرکا (${landPartners.length + 1} نفر)</button>`;
+        }
+      }
+      if (hasApt) {
+        optionsHtml += `<button class="btn btn-primary" onclick="doPrint('apartment')">فقط اطلاعات آپارتمان (عضو اصلی)</button>`;
+        if (aptPartners.length > 0) {
+          optionsHtml += `<button class="btn btn-accent" onclick="doPrint('apartment_partners')">آپارتمان + همه شرکا (${aptPartners.length + 1} نفر)</button>`;
+        }
+      }
+      if (hasLand && hasApt) {
+        optionsHtml += `<button class="btn btn-outline" onclick="doPrint('both')">هر دو پروژه عضو اصلی</button>`;
+      }
+
+      if (!optionsHtml) {
+        alert('اطلاعاتی برای چاپ وجود ندارد.');
+        return;
+      }
+
+      // If only one simple option and no partners, print directly
+      if (hasLand && !hasApt && landPartners.length === 0) {
+        doPrint('land');
+        return;
+      }
+      if (hasApt && !hasLand && aptPartners.length === 0) {
+        doPrint('apartment');
+        return;
+      }
+
+      document.getElementById('print-options').innerHTML = optionsHtml;
+      document.getElementById('print-modal').classList.add('active');
+    }
+
+    function closePrintModal() {
+      document.getElementById('print-modal').classList.remove('active');
+    }
+
+    function doPrint(mode) {
+      try {
+        const m = findMemberById(printTargetId);
+        if (!m) {
+          alert('عضو پیدا نشد.');
+          return;
+        }
+
+        closePrintModal();
+
+        const company = 'شرکت تعاونی مسکن پرسنل لشکر ۸۸ زرهی زاهدان';
+
+        function buildSection(title, data, fields) {
+          if (!data) return '';
+          let items = '';
+          fields.forEach(([label, key]) => {
+            const val = (data[key] !== undefined && data[key] !== null) ? String(data[key]).trim() : '';
+            items += '<div class="item"><span class="lbl">' + label + ':</span> <span class="val">' + (val || '—') + '</span></div>';
+          });
+          return '<div class="section"><h2>' + title + '</h2><div class="grid">' + items + '</div></div>';
+        }
+
+        // ترتیب یکنواخت: اول اطلاعات هویتی، بعد اطلاعات پروژه
+        const landFields = [
+          ['نام و نام خانوادگی', 'fullName'],
+          ['نام پدر', 'fatherName'],
+          ['کد ملی', 'nationalId'],
+          ['شماره شناسنامه', 'idCardNo'],
+          ['تاریخ تولد', 'birthDate'],
+          ['شماره تماس', 'phone'],
+          ['شماره پرسنلی', 'personnelNo'],
+          ['نام پروژه', 'projectName'],
+          ['گروه', 'group'],
+          ['شماره قطعه', 'plotNo'],
+          ['شماره بلوک', 'blockNo'],
+          ['شماره محله', 'neighborhoodNo'],
+          ['پهنه', 'zone'],
+          ['پلاک فرعی', 'subPlaque'],
+          ['پلاک اصلی', 'mainPlaque'],
+          ['متراژ', 'area'],
+          ['کاربری', 'usage'],
+          ['امریه معاونت', 'deputyOrder'],
+          ['مجوز انتقال', 'transferPermit'],
+          ['سهم عضو', 'share'],
+          ['نوع امتیاز', 'privilegeType'],
+          ['مبلغ واریزی', 'paidAmount'],
+          ['ملاحظات', 'notes']
+        ];
+
+        const aptFields = [
+          ['نام و نام خانوادگی', 'fullName'],
+          ['نام پدر', 'fatherName'],
+          ['کد ملی', 'nationalId'],
+          ['شماره شناسنامه', 'idCardNo'],
+          ['تاریخ تولد', 'birthDate'],
+          ['شماره تماس', 'phone'],
+          ['شماره پرسنلی', 'personnelNo'],
+          ['نام پروژه', 'projectName'],
+          ['شماره واحد', 'unitNo'],
+          ['شماره طبقه', 'floorNo'],
+          ['شماره بلوک', 'blockNo'],
+          ['پلاک فرعی واحد', 'subPlaque'],
+          ['متراژ', 'area'],
+          ['سهم عضو', 'share'],
+          ['نوع امتیاز', 'privilegeType'],
+          ['مبلغ واریزی', 'paidAmount'],
+          ['ملاحظات', 'notes']
+        ];
+
+        let bodyHtml = '';
+
+        if (mode === 'land') {
+          bodyHtml = buildSection('اطلاعات پروژه زمین — عضو اصلی', m.land, landFields);
+        } else if (mode === 'apartment') {
+          bodyHtml = buildSection('اطلاعات پروژه آپارتمان — عضو اصلی', m.apartment, aptFields);
+        } else if (mode === 'both') {
+          bodyHtml = buildSection('اطلاعات پروژه زمین', m.land, landFields) +
+                     buildSection('اطلاعات پروژه آپارتمان', m.apartment, aptFields);
+        } else if (mode === 'land_partners') {
+          bodyHtml = buildSection('زمین — عضو اصلی', m.land, landFields);
+          const partners = findPartners(m, 'land');
+          partners.forEach((p, i) => {
+            bodyHtml += buildSection('زمین — شریک ' + (i + 1), p.land, landFields);
+          });
+        } else if (mode === 'apartment_partners') {
+          bodyHtml = buildSection('آپارتمان — عضو اصلی', m.apartment, aptFields);
+          const partners = findPartners(m, 'apartment');
+          partners.forEach((p, i) => {
+            bodyHtml += buildSection('آپارتمان — شریک ' + (i + 1), p.apartment, aptFields);
+          });
+        }
+
+        if (!bodyHtml) {
+          alert('اطلاعاتی برای چاپ وجود ندارد.');
+          return;
+        }
+
+        const name = (m.land && m.land.fullName) || (m.apartment && m.apartment.fullName) || 'عضو';
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('fa-IR') + ' — ' + now.toLocaleTimeString('fa-IR');
+
+        // Create a hidden iframe for printing (avoids popup blockers)
+        let iframe = document.getElementById('print-iframe');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.id = 'print-iframe';
+          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+          document.body.appendChild(iframe);
+        }
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(
+          '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>چاپ - ' + name + '</title>' +
+          '<style>' +
+          '*{box-sizing:border-box;margin:0;padding:0;}' +
+          'body{font-family:Tahoma,Arial,sans-serif;padding:12px 16px;color:#111;direction:rtl;font-size:11px;}' +
+          '.header{text-align:center;border-bottom:2px solid #0a2540;padding-bottom:6px;margin-bottom:10px;}' +
+          '.header h1{font-size:14px;color:#0a2540;margin-bottom:2px;}' +
+          '.header p{font-size:10px;color:#555;}' +
+          '.section{margin-bottom:10px;page-break-inside:avoid;}' +
+          '.section h2{background:#0a2540;color:#fff;padding:4px 8px;font-size:11px;border-radius:3px;margin-bottom:6px;}' +
+          '.grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;}' +
+          '.item{padding:2px 0;border-bottom:1px solid #eee;line-height:1.4;}' +
+          '.lbl{font-weight:bold;color:#333;}' +
+          '.val{color:#111;}' +
+          '.footer{margin-top:12px;text-align:center;font-size:9px;color:#888;border-top:1px solid #ddd;padding-top:6px;}' +
+          '@media print{body{padding:8px 12px;} .section{page-break-inside:avoid;}}' +
+          '</style></head><body>' +
+          '<div class="header"><h1>' + company + '</h1><p>برگه اطلاعات عضو</p></div>' +
+          bodyHtml +
+          '<div class="footer">تاریخ چاپ: ' + dateStr + '</div>' +
+          '</body></html>'
+        );
+        doc.close();
+
+        setTimeout(function() {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        }, 300);
+
+      } catch (err) {
+        console.error(err);
+        alert('خطا در چاپ: ' + err.message);
+      }
+    }
+
+    // Close modals on outside click
+    document.getElementById('detail-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    document.getElementById('import-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeImportModal();
+    });
+    document.getElementById('print-modal').addEventListener('click', function(e) {
+      if (e.target === this) closePrintModal();
+    });
+    document.getElementById('sheets-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeSheetsSettings();
+    });
+  </script>
+</body>
+</html>
